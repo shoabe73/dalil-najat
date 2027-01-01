@@ -77,10 +77,12 @@ h3.gr{margin:22px 0 8px}h2+h3.gr{margin-top:4px}.list.hot a{background:var(--dee
 nav{position:fixed;bottom:0;right:0;left:0;z-index:5;background:#123f4a;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;max-width:180px;min-height:60px;display:flex;align-items:center;justify-content:center;color:#cfe2e3;text-decoration:none;font-size:15px;border-top:4px solid transparent}
 nav a.on{color:#fff;font-weight:700;border-color:#f3c55b}
+#upd{position:fixed;z-index:8;top:calc(8px + env(safe-area-inset-top));right:16px;left:16px;max-width:420px;margin:auto;min-height:48px;padding:8px 16px;border:0;border-radius:12px;background:#f3c55b;color:#10292f;font:700 16px/1.4 Alexandria,sans-serif;box-shadow:0 2px 12px #0006}
 #flash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;background:#000;color:#888;display:flex;align-items:flex-end;justify-content:center;padding:40px;border:0;width:100%}
 </style>
 <main id="view"></main>
 <nav id="nav" aria-label="الأقسام"><a href="#sos">الطوارئ</a><a href="#guide">الدليل</a><a href="#tools">الأدوات</a><a href="#bag">الحقيبة</a><a href="#sources">المصادر</a></nav>
+<button id="upd" role="status" hidden>نسخة جديدة جاهزة. المس للتحديث</button>
 <button id="flash" hidden>المس الشاشة للإيقاف</button>
 
 <script>
@@ -461,6 +463,11 @@ $('country').addEventListener('change',()=>{C=$('country').value;mem.set('countr
 $('flash').onclick=stopF;
 window.addEventListener('hashchange',()=>show());
 nums();show(true);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Updates: look for one on opening and on every return to the app. Reload at once if nothing was touched yet, otherwise offer a button.
+if('serviceWorker' in navigator){const S=navigator.serviceWorker;let had=!!S.controller,used=false;
+ ['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>{used=true},{capture:true,once:true}));
+ S.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(used)$('upd').hidden=false;else location.reload()});
+ $('upd').onclick=()=>location.reload();
+ S.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});}
 }
 </script></body></html>
