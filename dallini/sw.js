@@ -1,6 +1,10 @@
-// Raise the version number with every release.
-const V='dallini-2',F=['./','index.html','leaflet.js','leaflet.css','font.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('dallini-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-// Map tiles are cross-origin and must not be stored here (OpenStreetMap tile policy).
-self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
+// The app moved to ../show-me-the-way/. This file drops the old offline copy and forwards to the new address.
+const TO=new URL('../show-me-the-way/',self.registration.scope).href;
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  for(const k of await caches.keys())if(k.startsWith('dallini-'))await caches.delete(k);
+  await self.clients.claim();
+  // Not awaited: a navigation waits for this worker to finish activating.
+  for(const c of await self.clients.matchAll({type:'window'}))c.navigate(TO).catch(()=>{});
+})()));
+self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(Response.redirect(TO))});
