@@ -17,5 +17,5 @@
 
 - `index.html`: التطبيق كاملًا في ملف واحد.
 - `sw.js`: العمل دون إنترنت. ارفع رقم النسخة فيه مع كل تحديث.
-- `dallini/`: «دلّني»، تطبيق مستقل لحفظ الأماكن والرجوع إليها بالسهم والخريطة: https://shoabe73.github.io/dalil-najat/dallini/ . له ملف `sw.js` ورقم نسخة خاصان به. الخريطة من OpenStreetMap عبر Leaflet 1.9.4 (ترخيصه في `dallini/LEAFLET-LICENSE.txt`).
+- `dallini/`: Show Me the Way، تطبيق مستقل لحفظ الأماكن والرجوع إليها بالسهم والخريطة: https://shoabe73.github.io/dalil-najat/dallini/ . له ملف `sw.js` ورقم نسخة خاصان به. الخريطة من OpenStreetMap عبر Leaflet 1.9.4 (ترخيصه في `dallini/LEAFLET-LICENSE.txt`).
 - الخط Alexandria بترخيص SIL OFL، انظر `FONT-LICENSE.txt`.
