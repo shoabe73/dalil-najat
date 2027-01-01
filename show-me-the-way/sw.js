@@ -1,5 +1,5 @@
 // Raise the version number with every release.
-const V='show-me-the-way-3',F=['./','index.html','leaflet.js','leaflet.css','font.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='show-me-the-way-4',F=['./','index.html','leaflet.js','leaflet.css','font.css','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Pages from before version 3 cannot refresh themselves, so this reloads them once.
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

@@ -37,6 +37,7 @@ input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;b
 #form{margin-top:16px;padding:14px;border-radius:14px;background:var(--field)}#form h2{margin-top:0}
 details{margin-top:24px}summary{font-weight:600;min-height:44px;padding:8px 0;cursor:pointer}
 :focus-visible{outline:3px solid var(--me);outline-offset:2px}
+#cW{margin-top:16px;text-align:center}#cW svg{width:250px;max-width:100%}#cD{font-size:26px;font-weight:700;line-height:1.4;color:var(--ok)}
 #here{margin-top:14px}#gO{font-size:clamp(22px,7.4vw,30px);font-weight:700;line-height:1.3;color:var(--ok);text-align:right}#gO,#gU{user-select:text;-webkit-user-select:text}
 #upd{position:fixed;z-index:2000;top:calc(8px + env(safe-area-inset-top));right:16px;left:16px;max-width:420px;margin:auto;min-height:48px;padding:8px 16px;border:0;border-radius:12px;background:#f3c55b;color:#10292f;font:700 16px/1.4 Alexandria,sans-serif;box-shadow:0 2px 12px #0006}
 .ln{stroke:var(--ok)}
@@ -61,6 +62,7 @@ details{margin-top:24px}summary{font-weight:600;min-height:44px;padding:8px 0;cu
 <div id="here" hidden><div id="gO" dir="ltr"></div><p>Plus Code: <b id="gU" dir="ltr"></b></p></div>
 <p class="note" id="gN" role="status" style="margin-top:8px"></p>
 <div class="row"><button class="btn alt" id="bSave" hidden>احفظ مكاني هنا</button><button class="btn alt" id="bCmp">شغّل البوصلة</button></div>
+<div id="cW" hidden><svg viewBox="-110 -118 220 228" role="img" aria-label="بوصلة"><circle r="100" fill="var(--field)" stroke="var(--ink)" stroke-width="3"/><g id="cR"></g><path d="M0-90L-11-116H11z" fill="var(--ok)"/><text id="cN" y="14" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)"></text></svg><div id="cD"></div><p class="note">المثلث الأخضر في الأعلى هو الجهة التي يشير إليها أعلى الهاتف. امسك الهاتف مسطحًا.</p></div>
 <div id="form" hidden><h2 id="fT"></h2><div class="chips" id="fC"><button type="button">السيارة</button><button type="button">المخيم</button><button type="button">الفندق</button><button type="button">بداية الطريق</button></div><label>اسم المكان<input id="fN" maxlength="30" value="السيارة"></label><div class="row"><button class="btn" id="fS">احفظ</button><button class="btn alt" id="fX">إلغاء</button></div></div>
 <p class="note" id="msg" role="status"></p>
 <div id="sel" class="row" hidden><a class="btn alt" id="aG" target="_blank" rel="noopener">الطريق في Google Maps</a><button class="btn alt" id="bDel">احذف هذا المكان</button></div>
@@ -106,7 +108,16 @@ function drawMe(){
 const fit=()=>{const T=target();follow=false;if(pos&&T)map.fitBounds([[pos.a,pos.o],[T.a,T.o]],{paddingTopLeft:[50,80],paddingBottomRight:[50,40],maxZoom:17,animate:false});else if(T)map.setView([T.a,T.o],16,{animate:false});else if(pos)map.setView([pos.a,pos.o],16,{animate:false})};
 map.on('dragstart',()=>{follow=false}).on('contextmenu',e=>openForm({a:e.latlng.lat,o:e.latlng.wrap().lng,c:0,m:1}));
 
+// Compass card: ticks turn with the heading, labels move around it but stay upright.
+function cmpUI(){
+ if(hd===null)return;
+ let t='';for(let i=0;i<360;i+=15)t+=`<path d="M0-98V${i%45?-90:-84}" transform="rotate(${i-hd})" stroke="var(--ink)" stroke-width="${i%45?2:4}"/>`;
+ ['شمال','شرق','جنوب','غرب'].forEach((n,i)=>{const a=(i*90-hd)*RAD;t+=`<text x="${(62*Math.sin(a)).toFixed(1)}" y="${(6-62*Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--${i?'ink':'red'})">${n}</text>`});
+ $('cR').innerHTML=t;$('cN').textContent=Math.round(hd)%360+'°';$('cD').textContent=dir8(hd);
+ if($('cW').hidden){$('cW').hidden=false;$('cW').scrollIntoView({block:'end'})}
+}
 function ui(){
+ cmpUI();
  const L_=places(),P=target();
  $('bSave').hidden=$('here').hidden=!pos;$('hello').hidden=!!L_.length;$('go').hidden=$('sel').hidden=!P;$('lT').hidden=!L_.length;$('bAll').hidden=!(pos&&P);
  if(pos){$('gO').textContent=coords();$('gU').textContent=plus(pos.a,pos.o);$('gN').textContent=`الدقة نحو ${Math.round(pos.c)} متر، الساعة ${hm(pos.t)}.`+(pos.c>50?' انتظر في مكان مفتوح لتتحسن.':'')}
@@ -155,7 +166,7 @@ $('bCmp').onclick=async()=>{
  const D=window.DeviceOrientationEvent,say=x=>{$('bCmp').textContent=x};if(!D)return say('لا توجد بوصلة في هذا الجهاز');
  if(D.requestPermission){try{if(await D.requestPermission()!=='granted')return say('لم يُسمح بالبوصلة')}catch(e){return say('تعذر تشغيل البوصلة')}}
  if(hOff)hOff();const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
- const f=e=>{const h=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.absolute&&e.alpha!==null?360-e.alpha:null);if(h===null||h<0)return;hd=(h+((screen.orientation&&screen.orientation.angle)||0))%360;say('اتجاهك: '+dir8(hd));ui()};
+ const f=e=>{const h=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.absolute&&e.alpha!==null?360-e.alpha:null);if(h===null||h<0)return;hd=(h+((screen.orientation&&screen.orientation.angle)||0))%360;say('البوصلة تعمل');ui()};
  addEventListener(ev,f);hOff=()=>removeEventListener(ev,f);say('جارٍ التشغيل…');setTimeout(()=>{if(hd===null)say('لا توجد قراءة من البوصلة')},3000)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gw!==null)awake()});
 ui();fit();if(mem.get('auto',0))locate();
