@@ -16,7 +16,7 @@ h1,h2,h3{line-height:1.3;margin:0}h2{font-size:26px}h3{font-size:18px}p{margin:0
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 main{max-width:1000px;margin:auto;padding:24px 16px}[hidden]{display:none!important}
-.btn{min-height:48px;border:0;border-radius:10px;background:var(--deep);color:#fff;padding:10px 18px;font-weight:600}
+.btn{min-height:48px;border:0;border-radius:10px;background:var(--deep);color:#fff;padding:10px 18px;font-weight:600}.btn:disabled{opacity:.45}
 .note{color:var(--soft);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -70,6 +70,7 @@ h3.gr{margin:22px 0 8px}h2+h3.gr{margin-top:4px}.list.hot a{background:var(--dee
 .f input,.f select{display:block;width:100%;min-height:48px;font-size:16px;border:1px solid var(--soft);border-radius:10px;background:var(--bg);padding:6px 12px;min-width:0;max-width:100%;margin:0;box-sizing:border-box}.f input[type=time]{-webkit-appearance:none;appearance:none;height:48px}.f input::-webkit-date-and-time-value{text-align:right}
 .out{font-size:30px;font-weight:800;line-height:1.35;color:var(--ok)}
 .chips{display:flex;flex-wrap:wrap;margin:0 0 6px}.chips button{min-height:44px;margin:0 0 8px 8px;padding:6px 14px;border:2px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer}.chips+.tool{border-top:0;padding-top:12px}.tm{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.tm b{font-size:26px;direction:ltr;display:inline-block}.tm .al{color:var(--red);font-weight:700}.tm button{min-width:64px;min-height:44px;border:1px solid var(--soft);border-radius:10px;background:none;color:inherit;font:inherit}[hidden]{display:none!important}
+.mo{display:flex;flex-wrap:wrap;margin:10px 0}.mo span{min-width:62px;margin:0 6px 6px 0;padding:6px 8px;border-radius:10px;background:var(--field);text-align:center;font-weight:700}.mo div{display:flex;flex-wrap:wrap;margin-right:16px}.mt{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:6px}.mt span{margin:0;min-width:0;padding:6px 2px}.mt svg{max-width:100%}.mo svg{display:block;height:10px;margin:6px auto 2px}
 .sh{margin:12px 0;padding-right:24px}.sh li{margin-bottom:10px}#shB{margin:6px 0 10px}.dial{width:250px;max-width:100%;display:block;margin:12px auto}
 #loc h3{margin:22px 0 10px}.pl{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;margin:0 0 8px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:right}.pl small{display:block;color:var(--soft);font-size:13px}.pl[aria-pressed=true]{border-color:var(--ok)}.pl b{flex:none;margin-right:12px}.more{margin:14px 0}.more summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}.two{display:flex;flex-wrap:wrap}.two .btn{margin:0 0 10px 10px}
 .kit label{display:flex;align-items:center;min-height:50px;border-bottom:1px solid var(--line);padding:6px 0}.kit input{width:24px;height:24px;margin:0 0 0 14px;accent-color:#17694f;flex:none}
@@ -133,6 +134,7 @@ nfe:['NHS Fever','High temperature (fever) in children، مراجعة 3 يناي
 kh:['KidsHealth','First Aid: Broken Bones','https://kidshealth.org/CHOC/en/teens/broken-bones-first-aid.html'],
 hix:['NWS Heat Index','معادلة مؤشر الحر، NOAA Weather Prediction Center، وتصنيف NWS','https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml'],
 hic:['NWS Amarillo','تصنيف مؤشر الحر','https://www.weather.gov/ama/HeatIndex'],
+itu:['ITU-R M.1677','International Morse code، الاتحاد الدولي للاتصالات','https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en'],
 plus:['Plus Codes','Open Location Code، نظام عناوين مفتوح من Google، رخصة Apache 2.0','https://maps.google.com/pluscodes/support/'],ltg:['NOAA JetStream','Lightning Safety','https://www.noaa.gov/jetstream/lightning-safety'],
 nhs:['NHS 2026','Heart attack، مراجعة 31 مارس 2026','https://www.nhs.uk/conditions/heart-attack/'],
 hot:['UKHSA','Beat the heat: staying safe in hot weather، GOV.UK','https://www.gov.uk/government/publications/beat-the-heat-resources-for-hot-weather/beat-the-heat-staying-safe-in-hot-weather'],
@@ -231,6 +233,11 @@ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
 let C=mem.get('country',tz==='Africa/Cairo'?'eg':'kw'),bag=mem.get('bag',{}),fav=mem.get('fav',[]);
 const NUM={kw:[['الطوارئ','112']],eg:[['إسعاف','123'],['نجدة','122'],['مطافئ','180']]};
 const nums=()=>{$('nums').innerHTML=NUM[C].map(n=>`<a href="tel:${n[1]}">${n[0]} <b>${n[1]}</b></a>`).join('');$('country').value=C};
+// International Morse code, ITU-R M.1677.
+const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',0:'-----','.':'.-.-.-',',':'--..--','?':'..--..','/':'-..-.'};
+const mcell=c=>{let x=0,g='';for(const k of MC[c]){const w=k==='-'?18:6;g+=`<rect x="${x}" width="${w}" height="6" rx="3"/>`;x+=w+6}return `<span aria-label="${c}: ${MC[c].replace(/\./g,'نقطة ').replace(/-/g,'شرطة ')}">${c}<svg viewBox="0 0 ${x-6} 6" width="${(x-6)/6*8}" fill="currentColor" aria-hidden="true">${g}</svg></span>`};
+// On/off steps in dot units, one word gap before the message repeats.
+const mseq=t=>{const q=[];t.trim().split(/\s+/).forEach(w=>{[].forEach.call(w,c=>{[].forEach.call(MC[c],(k,i,a)=>{q.push([1,k==='-'?3:1],[0,i<a.length-1?1:3])})});q[q.length-1][1]=7});return q};
 const src=x=>`<span class="src">[${x[1]==='gen'?S.gen[0]:'<a href="#sources" dir="auto">'+S[x[1]][0]+'</a>'}${x[2]?'، ص '+x[2]:''}]</span>`;
 const ltr=t=>t.replace(/([A-Za-z] ?)?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?(?:°C|%)?|°C|%)/g,(m,l)=>l?m:'<bdi dir="ltr">'+m+'</bdi>');
 // رسوم توضيحية: المنقذ كحلي، المصاب برتقالي، والأحمر للفعل. PIC[topic][رقم خطوة do، أو n+رقم خطوة no]=[وصف,رسم,مصدر,صفحة]
@@ -294,9 +301,10 @@ const hay=T.map(t=>norm([t.t,t.s].concat((t.si||[]).concat(t.do||[],t.no||[]).ma
 const V={
 sos(){return `<input id="q" type="search" placeholder="ابحث: عقرب، ماء، نزيف…" aria-label="بحث"><div id="res"><h2>ماذا حدث؟</h2>${groups()}<p class="note">للإرشاد في الطوارئ، ولا يغني عن الإسعاف أو التدريب العملي. راجع المصادر قبل الاعتماد عليه.</p></div>`},
 guide(){const f=T.filter(t=>fav.indexOf(t.id)>-1);return `${f.length?`<h2>المحفوظات</h2>${cards(f,1)}`:''}<h2>دليل البقاء</h2>${cards(T.filter(t=>!t.hot))}<button class="btn" id="rnd">علّمني موضوعًا عشوائيًا</button>`},
-tools(){return `<p class="chips">${[['loc','موقعي'],['cmp','البوصلة'],['sosT','استغاثة'],['cprT','إيقاع CPR'],['tmr','مؤقت'],['hi','مؤشر الحر'],['wat','ماء'],['chl','كلور'],['bolt','برق'],['shT','طريقة الظل'],['sunT','ساعة وشمس'],['card','بطاقتي']].map(x=>`<button type="button" data-g="${x[0]}">${x[1]}</button>`).join('')}</p>
+tools(){return `<p class="chips">${[['loc','موقعي'],['cmp','البوصلة'],['sosT','استغاثة'],['mor','Morse'],['cprT','إيقاع CPR'],['tmr','مؤقت'],['hi','مؤشر الحر'],['wat','ماء'],['chl','كلور'],['bolt','برق'],['shT','طريقة الظل'],['sunT','ساعة وشمس'],['card','بطاقتي']].map(x=>`<button type="button" data-g="${x[0]}">${x[1]}</button>`).join('')}</p>
 <section class="tool" id="loc"><h2>موقعي وأماكني</h2><p class="note">يعمل GPS دون إنترنت تحت سماء مفتوحة، وقد يتأخر دقيقة أو أكثر. رمز Plus Code عنوان قصير لمربع نحو 14 مترًا، يُكتب في بحث Google Maps ${src([0,'plus'])}. عند الاتصال بالطوارئ ابدأ بالإحداثيات ووصف المكان، فلا نعرف هل تستخدم طوارئ الكويت أو مصر هذا الرمز.</p><div class="two"><button class="btn" id="gB">حدد موقعي</button><button class="btn" id="gS" hidden>أرسل موقعي</button></div><div class="out" id="gO" dir="ltr" style="text-align:right;user-select:text;-webkit-user-select:text"></div><p id="gU" hidden>Plus Code: <b dir="ltr" style="user-select:text;-webkit-user-select:text"></b></p><p class="note" id="gN"></p><div id="gF" hidden><h3>احفظ هذا المكان</h3><p class="chips" id="gP">${['السيارة','المخيم','ماء','بداية الطريق'].map(x=>`<button type="button">${x}</button>`).join('')}</p><div class="f"><label>اسم المكان<input id="gM" type="text" maxlength="30" value="السيارة"></label></div><button class="btn" id="gC">احفظ المكان</button><p class="note" id="gK" role="status"></p></div><h3 id="gT" hidden>أماكني</h3><div id="gL"></div><div id="gR" hidden><h3 id="gQ"></h3><svg class="dial" id="gG" viewBox="-110 -110 220 220" role="img" aria-label="سهم يشير إلى المكان المختار"><circle r="100" fill="var(--field)" stroke="var(--ink)" stroke-width="3"/><g id="gW"><text y="-76" text-anchor="middle" font-size="17" font-weight="700" fill="var(--red)">شمال</text><g id="gA"><path d="M0 58V-54M-20-30L0-58 20-30" stroke="var(--ink)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g><g id="gV" style="display:none" text-anchor="middle"><circle r="62" fill="var(--bg)" stroke-width="5"/><text y="-12" font-size="25" font-weight="700"></text><text y="14" font-size="15" font-weight="700" fill="var(--ink)"></text><text y="35" font-size="12.5" fill="var(--soft)"></text></g></svg><div class="out" id="gD" style="text-align:center"></div><p class="note" id="gH"></p><button class="btn" id="gX">احذف هذا المكان</button></div><div id="cmp"><h3>البوصلة</h3><button class="btn" id="cB">شغّل البوصلة</button><div id="cW" hidden><svg class="dial" viewBox="-110 -118 220 228" role="img" aria-label="بوصلة"><circle r="100" fill="var(--field)" stroke="var(--ink)" stroke-width="3"/><g id="cR"></g><path d="M0-90L-11-116H11z" fill="var(--ok)"/><text id="cN" y="14" text-anchor="middle" font-size="38" font-weight="800" fill="var(--ink)"></text></svg><div class="out" id="cD" style="text-align:center"></div><p class="note">المثلث الأخضر في الأعلى هو الجهة التي يشير إليها أعلى الهاتف. امسك الهاتف مسطحًا.</p></div></div><details class="more"><summary>أضف مكانًا بالإحداثيات أو Plus Code</summary><div class="f"><label>الاسم<input id="mN" type="text" maxlength="30"></label><label>الإحداثيات أو Plus Code كامل<input id="mC" type="text" dir="ltr" placeholder="29.37590, 47.97740"></label></div><button class="btn" id="mB">أضف المكان</button><p class="note" id="mO" role="status"></p></details><p class="note">السهم خط مستقيم لا يعرف العوائق ولا الطرق. جرّبه في مكان قريب قبل أن تعتمد عليه. تُحفظ الأماكن على هذا الهاتف فقط، وتضيع إن مسحت بيانات المتصفح. المعدن والمغناطيس يخلّان بالبوصلة. وإن تعطلت السيارة فالبقاء قربها أسلم ${src([0,'hd'])}.</p></section>
 <section class="tool" id="sosT"><h2>إشارة استغاثة</h2><div class="two"><button class="btn" id="bF">ضوء SOS</button><button class="btn" id="bW">صافرة ثلاثية</button><button class="btn" id="bL">كشاف الشاشة</button></div><p class="note" id="sosN">ارفع سطوع الشاشة إلى أقصاه. الضوء وامض، فتجنبه مع من لديه صرع حساس للضوء. صافرة حقيقية أقوى من الهاتف.</p></section>
+<section class="tool" id="mor"><h2>شفرة Morse</h2><p class="note">اكتب رسالة قصيرة بحروف إنجليزية، ثم أرسلها بالضوء أو بالصوت. ابدأ بـ SOS، فهي أشهر إشارة، وقليل من الناس يقرأ غيرها.</p><p class="chips" id="oP">${['SOS','HELP','WATER','OK'].map(x=>`<button type="button" dir="ltr">${x}</button>`).join('')}</p><div class="f"><label>الرسالة<input id="oI" type="text" dir="ltr" maxlength="40" value="SOS" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div><div class="mo" id="oO" dir="ltr"></div><p class="note" id="oM" role="status"></p><div class="two"><button class="btn" id="oF">أرسل بالضوء</button><button class="btn" id="oS">أرسل بالصوت</button></div><p class="note">يتكرر الضوء حتى تلمس الشاشة، ويتكرر الصوت حتى توقفه. الضوء وامض، فتجنبه مع من لديه صرع حساس للضوء. إن لم تسمع الصوت فارفعه وألغِ الوضع الصامت.</p><details class="more"><summary>جدول الشفرة</summary><div class="mo mt" dir="ltr">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?/'].map(mcell).join('')}</div><p class="note">الشرطة بطول 3 نقاط. اترك نقطة بين أجزاء الحرف، و3 نقاط بين الحروف، و7 بين الكلمات ${src([0,'itu'])}.</p></details></section>
 <section class="tool" id="cprT"><h2>إيقاع CPR</h2><button class="btn" id="bC">ابدأ 110 في الدقيقة</button><div class="out" id="cprO" aria-live="off"></div><p class="note">يعدّ حتى 30 ثم يعيد دون توقف. للمدرَّب: نفسان بعد كل 30.</p></section>
 <section class="tool" id="tmr"><h2>مؤقت الإسعاف</h2><div class="f"><label>ماذا بدأ الآن؟<select id="tK">${TM.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label></div><button class="btn" id="tB">سجّل وابدأ</button><div id="tL"></div><p class="note">يحسب الوقت من ساعة الهاتف، فيبقى صحيحًا لو أغلقت التطبيق. لا ينبهك وهو مغلق. أخبر الإسعاف بوقت البداية.</p></section>
 <section class="tool" id="hi"><h2>مؤشر الحر</h2><div class="f"><label>الحرارة في الظل °C<input id="hT" type="number" inputmode="decimal" value="40"></label><label>الرطوبة %<input id="hR" type="number" inputmode="numeric" min="0" max="100" value="30"></label></div><div class="out" id="hO"></div><p id="hM"></p><p class="note">الحرارة التي يشعر بها الجسم في الظل. الشمس المباشرة قد ترفعها حتى 8 درجات. المعادلة ${src([0,'hix'])}، والتصنيف ${src([0,'hic'])}. المجهود والملابس الثقيلة يزيدان الخطر.</p></section>
@@ -336,8 +344,10 @@ const beep=(f,at,d)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequenc
 const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();return true}catch(e){return false}};
 const stopF=()=>{clearTimeout(ft);$('flash').hidden=true};
 const stopC=()=>{clearInterval(ct);ct=0;if($('bC')){$('bC').textContent='ابدأ 110 في الدقيقة';$('cprO').textContent=''}};
-function flash(){
- const u=250,seq=[];[1,1,1,3,3,3,1,1,1].forEach((d,i)=>{seq.push([1,d*u],[0,(i%3===2?3:1)*u])});seq.push([0,4*u]);
+let mt=0;
+const stopM=()=>{clearTimeout(mt);mt=0;if($('oS'))$('oS').textContent='أرسل بالصوت'};
+function flash(t){
+ stopM();clearTimeout(ft);awake();const seq=mseq(t).map(x=>[x[0],x[1]*250]);
  let i=0;$('flash').hidden=false;
  (function go(){const s=seq[i++%seq.length];$('flash').style.background=s[0]?'#fff':'#000';ft=setTimeout(go,s[1])})();
 }
@@ -403,7 +413,22 @@ function shTick(){const e=$('shO');if(!e)return;let t=0;try{t=+localStorage.getI
  e.textContent=!t?'':n>0?Math.floor(n/60)+':'+('0'+n%60).slice(-2):'ضع الحجر الثاني الآن';
  if(t&&n<=0&&shB){shB=0;if(ac)[0,.4,.8].forEach(a=>beep(1200,a,.2))}}
 let shM=0;
+function wireM(){
+ let msg='';
+ const up=()=>{stopM();const raw=$('oI').value.toUpperCase().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/؟/g,'?').replace(/،/g,','),bad=[].filter.call(raw,c=>!MC[c]&&!/\s/.test(c));
+  msg=[].filter.call(raw,c=>MC[c]||/\s/.test(c)).join('').trim();
+  $('oO').innerHTML=msg.split(/\s+/).map(w=>`<div>${[].map.call(w,c=>mcell(c)).join('')}</div>`).join('');
+  $('oM').textContent=bad.some(c=>/[\u0600-\u06FF]/.test(c))?'الشفرة الدولية بالحروف الإنجليزية، فالحروف العربية لا تُرسل.':bad.length?'هذه الرموز لا تُرسل: '+bad.join(' '):'';
+  $('oF').disabled=$('oS').disabled=!msg};
+ $('oI').addEventListener('input',up);up();
+ $('oP').onclick=e=>{const b=e.target.closest('button');if(b){$('oI').value=b.textContent.trim();up()}};
+ $('oF').onclick=()=>flash(msg);
+ $('oS').onclick=()=>{if(mt)return stopM();if(!audio()){$('oM').textContent='المتصفح لا يسمح بالصوت هنا.';return}
+  awake();$('oS').textContent='أوقف الصوت';const q=mseq(msg);let i=0;
+  (function go(){const x=q[i++%q.length];if(x[0])beep(800,0,x[1]*.12);mt=setTimeout(go,x[1]*120)})()};
+}
 function wireT(){
+ wireM();
  $('shB').onclick=()=>{let t=0;try{t=+localStorage.getItem('najat.sh')||0}catch(x){}t=t||shM;shM=t?0:Date.now();shB=shM?1:0;if(shM)audio();try{shM?localStorage.setItem('najat.sh',shM):localStorage.removeItem('najat.sh')}catch(x){}shTick()};shTick();
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>$(b.dataset.g).scrollIntoView({block:'start'}));
  locUI();timers();heatUI();tt=setInterval(()=>{timers();shTick()},1000);['hT','hR'].forEach(i=>$(i).addEventListener('input',heatUI));
@@ -441,7 +466,7 @@ function wire(v){
   const d=new Date(),p=n=>('0'+n).slice(-2);$('sT').value=d.getHours()>=7&&d.getHours()<17?p(d.getHours())+':'+p(d.getMinutes()):'09:00';
   ['wT','wP','wH','cL','cC','cM'].forEach(i=>{$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
   ['sT','sD'].forEach(i=>{$(i).addEventListener('input',sun);$(i).addEventListener('change',sun)});calc();sun();wireT();
-  $('bF').onclick=flash;
+  $('bF').onclick=()=>flash('SOS');
   $('bW').onclick=()=>{if(audio())[0,1.4,2.8].forEach(a=>beep(3000,a,1));else $('sosN').textContent='المتصفح لا يسمح بالصوت هنا.'};
   $('bC').onclick=()=>{if(ct)return stopC();const a=audio();let n=0;$('bC').textContent='إيقاف';const k=()=>{n=n%30+1;$('cprO').textContent=n;if(a)beep(n===30?1200:800,0,.06)};k();ct=setInterval(k,60000/110)};
  }
@@ -452,7 +477,7 @@ function wire(v){
  }
 }
 function show(first){
- stopF();stopC();stopT();
+ stopF();stopC();stopM();stopT();
  const h=location.hash.slice(1),t=T.find(x=>'t-'+x.id===h),v=t?'':(V[h]?h:'sos');
  $('hero').hidden=v!=='sos';$('view').innerHTML=(t?topic(t):V[v]()).replace(/<svg[\s\S]*?<\/svg>|>([^<]+)/g,(m,x)=>x?'>'+ltr(x):m);
  const on=t?(t.hot?'sos':'guide'):v;[].forEach.call($('nav').children,a=>{const x=a.getAttribute('href')==='#'+on;a.className=x?'on':'';if(x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
