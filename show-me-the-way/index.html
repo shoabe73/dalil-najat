@@ -40,6 +40,7 @@ details{margin-top:24px}summary{font-weight:600;min-height:44px;padding:8px 0;cu
 #cW{margin-top:16px;text-align:center}#cW svg{width:250px;max-width:100%}#cD{font-size:26px;font-weight:700;line-height:1.4;color:var(--ok)}
 #here{margin-top:14px}#gO{font-size:clamp(22px,7.4vw,30px);font-weight:700;line-height:1.3;color:var(--ok);text-align:right}#gO,#gU{user-select:text;-webkit-user-select:text}
 #upd{position:fixed;z-index:2000;top:calc(8px + env(safe-area-inset-top));right:16px;left:16px;max-width:420px;margin:auto;min-height:48px;padding:8px 16px;border:0;border-radius:12px;background:#f3c55b;color:#10292f;font:700 16px/1.4 Alexandria,sans-serif;box-shadow:0 2px 12px #0006}
+.om{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.om span{font-weight:600}.om small{display:block;font-weight:400;color:var(--soft)}.om .btn{min-width:120px}
 .ln{stroke:var(--ok)}
 .btn{text-align:center}
 .pin,.me{background:none;border:0}
@@ -67,10 +68,11 @@ details{margin-top:24px}summary{font-weight:600;min-height:44px;padding:8px 0;cu
 <p class="note" id="msg" role="status"></p>
 <div id="sel" class="row" hidden><a class="btn alt" id="aG" target="_blank" rel="noopener">الطريق في Google Maps</a><button class="btn alt" id="bDel">احذف هذا المكان</button></div>
 <h2 id="lT" hidden>أماكني</h2><div id="list"></div>
+<details><summary>خرائط دون إنترنت (اختياري)</summary><p class="note">نزّل المنطقة التي تحتاجها، فتظهر شوارعها وحدها عند انقطاع الإنترنت. التفاصيل في البر قليلة.</p><div id="oL"></div><p class="note" id="oN" role="status"></p></details>
 <details><summary>أضف مكانًا بالإحداثيات أو Plus Code</summary><label>الاسم<input id="mN" maxlength="30"></label><label>الإحداثيات أو Plus Code كامل<input id="mC" dir="ltr" placeholder="29.37590, 47.97740"></label><button class="btn" id="mB">أضف المكان</button><p class="note" id="mO" role="status"></p></details>
-<details><summary>معلومات مهمة</summary><p class="note">المس الخريطة مطولًا لحفظ أي نقطة عليها. السهم خط مستقيم لا يعرف الطرق ولا العوائق. المعدن والمغناطيس يخلّان بالبوصلة. جرّبه في مكان قريب قبل أن تعتمد عليه.</p><p class="note" style="margin-top:8px">رمز Plus Code عنوان قصير لمربع نحو 14 مترًا، يُكتب في بحث Google Maps. عند الاتصال بالطوارئ ابدأ بالإحداثيات ووصف المكان، فلا نعرف هل تستخدم طوارئ الكويت أو مصر هذا الرمز.</p><p class="note" style="margin-top:8px">أماكنك محفوظة على هذا الجهاز فقط، وتضيع إن حذفت التطبيق أو بيانات المتصفح. الخريطة تُحمَّل من خوادم OpenStreetMap، فتعرف هذه الخوادم المنطقة التي تعرضها.</p></details>
+<details><summary>معلومات مهمة</summary><p class="note">المس الخريطة مطولًا لحفظ أي نقطة عليها. السهم خط مستقيم لا يعرف الطرق ولا العوائق. المعدن والمغناطيس يخلّان بالبوصلة. جرّبه في مكان قريب قبل أن تعتمد عليه.</p><p class="note" style="margin-top:8px">رمز Plus Code عنوان قصير لمربع نحو 14 مترًا، يُكتب في بحث Google Maps. عند الاتصال بالطوارئ ابدأ بالإحداثيات ووصف المكان، فلا نعرف هل تستخدم طوارئ الكويت أو مصر هذا الرمز.</p><p class="note" style="margin-top:8px">أماكنك محفوظة على هذا الجهاز فقط، وتضيع إن حذفت التطبيق أو بيانات المتصفح. الخريطة تُحمَّل من خوادم OpenStreetMap، فتعرف هذه الخوادم المنطقة التي تعرضها. خرائط «دون إنترنت» من Protomaps ببيانات OpenStreetMap في مارس 2026، وقد يحذفها الهاتف إن امتلأت ذاكرته، فتأكد منها قبل السفر.</p></details>
 </main>
-<script src="leaflet.js"></script>
+<script src="leaflet.js"></script><script src="pmtiles.js"></script><script src="protomaps-leaflet.js"></script>
 <script>
 const $=i=>document.getElementById(i),RAD=Math.PI/180;
 const mem={get(k,d){try{const v=localStorage.getItem('dallini.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dallini.'+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -92,8 +94,35 @@ const places=()=>mem.get('pl',[]),target=()=>{const L=places();return L.find(x=>
 const map=L.map('map',{zoomControl:false}).setView([29.34,47.95],9);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-tiles.on('tileerror',()=>{$('off').hidden=false}).on('tileload',()=>{$('off').hidden=true});
-addEventListener('offline',()=>{$('off').hidden=false});addEventListener('online',()=>{$('off').hidden=true;tiles.redraw()});
+// Optional area maps: each Protomaps file is kept whole in its own cache and drawn only when OpenStreetMap is out of reach.
+// n: name, b: file size in bytes, x: [south, west, north, east].
+const OM={kuwait:{n:'الكويت',b:11402705,x:[28.5,46.5,30.15,48.6]},alexandria:{n:'الإسكندرية',b:6629754,x:[30.8,29.5,31.4,30.3]},cairo:{n:'القاهرة والجيزة',b:23186064,x:[29.7,30.8,30.35,31.9]}};
+const oC=k=>'offmap-'+k+'-1',oU=k=>`maps/${k}.pmtiles`,oLay={};let oOn=null,oBusy=null,weak=0;
+const oBox=k=>L.latLngBounds([OM[k].x.slice(0,2),OM[k].x.slice(2)]);
+function oPick(){const c=map.getCenter(),K=Object.keys(oLay);return K.find(k=>oBox(k).contains(c))||K.find(k=>oBox(k).intersects(map.getBounds()))||null}
+function oShow(){
+ if(weak&&Date.now()-weak>6e4)weak=0; // after a minute, give the online map another chance
+ const out=!navigator.onLine||weak,k=out?oPick():null;
+ if(oOn&&oOn!==k&&oLay[oOn])oLay[oOn].remove();oOn=k;
+ if(k){tiles.remove();oLay[k].addTo(map);$('off').hidden=true}else{if(!map.hasLayer(tiles))tiles.addTo(map);if(out)$('off').hidden=false}
+}
+tiles.on('tileerror',()=>{$('off').hidden=false;if(!weak&&Object.keys(oLay).length){weak=Date.now();setTimeout(oShow)}}).on('tileload',()=>{$('off').hidden=true});
+addEventListener('offline',oShow);addEventListener('online',()=>{weak=0;$('off').hidden=true;oShow();tiles.redraw()});map.on('moveend',oShow);
+async function oOpen(k){if(!await caches.has(oC(k)))return;const r=await (await caches.open(oC(k))).match(oU(k));if(!r)return;const b=await r.blob();if(b.size!==OM[k].b)return caches.delete(oC(k));
+ oLay[k]=protomapsL.leafletLayer({url:new pmtiles.PMTiles(new pmtiles.FileSource(new File([b],k))),flavor:'light',lang:'ar',maxDataZoom:14,maxZoom:19,attribution:'<a href="https://protomaps.com">Protomaps</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'})}
+const oUi=()=>{$('oL').innerHTML=Object.keys(OM).map(k=>`<div class="om"><span>${OM[k].n}<small>${oLay[k]?'محفوظة على هذا الهاتف':'<bdi dir="ltr">'+Math.round(OM[k].b/1e6)+' MB</bdi>'}</small></span><button type="button" class="btn alt" data-k="${k}" aria-label="${oLay[k]?'احذف':'نزّل'} خريطة ${OM[k].n}">${oLay[k]?'احذف':'نزّل'}</button></div>`).join('')};
+$('oL').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b||oBusy)return;const k=b.dataset.k,M=OM[k];
+ if(oLay[k]){if(!b.dataset.s){b.dataset.s=1;b.textContent='المس للتأكيد';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='احذف'}},3000);return}
+  oLay[k].remove();delete oLay[k];if(oOn===k)oOn=null;await caches.delete(oC(k));oUi();oShow();$('oN').textContent=`حُذفت خريطة ${M.n}.`;return}
+ oBusy=k;$('oN').textContent='اترك التطبيق مفتوحًا حتى يكتمل التنزيل.';b.textContent='0%';
+ try{const r=await fetch(oU(k));if(!r.ok)throw 0;const rd=r.body.getReader(),p=[];let g=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;p.push(value);g+=value.length;b.textContent=Math.min(100,Math.floor(g/M.b*100))+'%'}
+  if(g!==M.b)throw 0;await (await caches.open(oC(k))).put(oU(k),new Response(new Blob(p)));await oOpen(k);if(!oLay[k])throw 0;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  $('oN').textContent=`حُفظت خريطة ${M.n}.`}
+ catch(x){caches.delete(oC(k)).catch(()=>{});$('oN').textContent='لم يكتمل التنزيل. تأكد من الإنترنت والمساحة الخالية ثم أعد المحاولة.'}
+ oBusy=null;oUi();oShow()};
+oUi();if('caches' in window)Promise.all(Object.keys(OM).map(k=>oOpen(k).catch(()=>{}))).then(()=>{oUi();oShow()});
 const pins=L.layerGroup().addTo(map);let meM=null,meC=null,line=null,tmp=null;
 const pin=(x,on)=>L.divIcon({className:'pin'+(on?' on':''),iconSize:[0,0],html:`<em dir="rtl">${esc(x.n)}</em><i><svg viewBox="0 0 26 34" width="26" height="34"><path d="M13 33C6 23 1 19 1 12a12 12 0 0 1 24 0c0 7-5 11-12 21z" fill="${on?'#17694f':'#d2300f'}" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12" r="4.5" fill="#fff"/></svg></i>`});
 function drawPins(){pins.clearLayers();const T=target();places().forEach(x=>{const on=T&&x.t===T.t;L.marker([x.a,x.o],{icon:pin(x,on),zIndexOffset:on?500:0,title:x.n,alt:x.n}).on('click',()=>pick(x.t)).addTo(pins)})}
