@@ -443,7 +443,7 @@ function wireP(){
  const list=()=>{end();$('pT').textContent='حروف المجموعة:';if(G()>6)$('pT').textContent='أرقام المجموعة:';$('pL').innerHTML=[].map.call(MG[G()],c=>`<button type="button" data-m="${c}">${mcell(c)}</button>`).join('');prog()};
  const next=()=>{const last=pq&&pq.c,g=G(),pool=[...MG.slice(0,g+1).join('')].filter(c=>c!==last),wt=c=>(MG[g].includes(c)?(done(c)?2:4):1)+of(c).w*3;
   let x=Math.random()*pool.reduce((a,c)=>a+wt(c),0),c=pool[0];for(const k of pool){x-=wt(k);c=k;if(x<0)break}
-  const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),near=mix([...MG[g]].filter(k=>k!==c)),rest=mix([...MG.slice(0,g).join('')].filter(k=>k!==c));
+  const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(v=>v[1]),like=k=>k!==c&&/\d/.test(k)===/\d/.test(c),near=mix([...MG[g]].filter(like)),rest=mix([...MG.slice(0,g).join('')].filter(like));
   pq={c,a:false};$('pC').innerHTML=mix([c,...near.concat(rest).slice(0,3)]).map(k=>`<button type="button" data-a="${k}">${k}</button>`).join('');
   $('pA').textContent='ما هذا الحرف؟';if(/\d/.test(c))$('pA').textContent='ما هذا الرقم؟';$('pN').hidden=true;ask()};
  $('pB').onclick=()=>{if(pq)return list();$('pQ').hidden=$('pR').hidden=false;$('pL').hidden=$('pT').hidden=true;$('pB').textContent='أوقف الاختبار';next()};
